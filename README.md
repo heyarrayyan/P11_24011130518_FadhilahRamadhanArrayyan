@@ -10,10 +10,11 @@
 
 ## Gambaran Umum
 
-Aplikasi Flutter ini berisi tiga latihan penggunaan REST API: mengambil data
-dengan package `http` (Bagian A), melakukan operasi CRUD dengan Dio dan
-Repository Pattern (Bagian B), serta memilih dan mengunggah foto profil
-sebagai multipart request (Bagian C).
+Aplikasi Flutter ini berisi tiga latihan REST API dan satu latihan tambahan
+penyimpanan offline: mengambil data dengan package `http` (Bagian A),
+melakukan operasi CRUD dengan Dio dan Repository Pattern (Bagian B), memilih
+dan mengunggah foto profil sebagai multipart request (Bagian C), serta
+menyimpan post dan favorit secara lokal menggunakan Hive CE (Bagian D).
 
 Laporan praktikum lengkap dalam format PDF tersedia di
 [P11_24011130518_FadhilahRamadhanArrayyan.pdf](./P11_24011130518_FadhilahRamadhanArrayyan.pdf).
@@ -25,6 +26,8 @@ Laporan praktikum lengkap dalam format PDF tersedia di
 - Dio untuk request Latihan 7.2 dan upload Latihan 7.3
 - Riverpod untuk state management pada Latihan 7.2
 - `image_picker` untuk memilih foto dari galeri atau kamera
+- Hive CE untuk cache post dan status favorit secara lokal
+- `connectivity_plus` untuk memantau perubahan konektivitas pada Latihan 8.3
 - JSONPlaceholder sebagai API post dan Escuelajs sebagai endpoint upload foto
 
 Jalankan proyek dari direktori ini:
@@ -34,8 +37,8 @@ flutter pub get
 flutter run
 ```
 
-Halaman utama menampilkan menu Latihan 7.1, 7.2, dan 7.3. Pilih menu untuk
-membuka fitur yang bersangkutan.
+Halaman utama menampilkan menu Latihan 7.1, 7.2, 7.3, dan 8.3. Pilih menu
+untuk membuka fitur yang bersangkutan.
 
 ## Bagian A — Latihan 7.1: HTTP
 
@@ -168,6 +171,52 @@ jaringan, endpoint/server upload atau kompatibilitas TLS-nya perlu diperiksa;
 perbaikannya tidak dapat dijamin hanya dari sisi aplikasi klien. Jangan
 mengunggah foto sensitif ke layanan uji coba.
 
+## Bagian D — Latihan 8.3: Cache Offline dengan Hive CE
+
+Bagian ini menambahkan penyimpanan lokal untuk post dan favorit. Adapter Hive
+untuk model `Post` dibuat dari anotasi di
+[`lib/models/post.dart`](./lib/models/post.dart); inisialisasi Hive dan
+pembukaan box dilakukan saat aplikasi dimulai.
+
+### Fitur
+
+- Menampilkan data cache terlebih dahulu jika tersedia, lalu meminta data
+  terbaru melalui repository yang digunakan Latihan 7.2.
+- Menyimpan hasil terbaru ke Hive. Status favorit yang sudah dipilih tetap
+  dipertahankan saat data post diperbarui.
+- Jika pengambilan data gagal tetapi cache tersedia, tetap menampilkan cache,
+  waktu pembaruan terakhir, dan pesan kegagalan. Jika cache kosong, layar
+  menampilkan error dan tombol **Coba Lagi**.
+- Menampilkan banner saat perangkat tidak memiliki koneksi. Ketika koneksi
+  kembali, daftar dimuat ulang secara otomatis; pengguna juga dapat menarik
+  daftar untuk refresh.
+- Menambahkan tombol hati pada setiap post untuk menyimpan atau menghapus
+  favorit. Daftar favorit dapat dibuka dari ikon hati di AppBar dan tersimpan
+  secara lokal di Hive.
+
+### Menjalankan dan Menguji
+
+Pilih **Latihan 8.3** dari halaman utama. Untuk mencoba fallback offline,
+muat dahulu data ketika koneksi tersedia agar cache terisi, lalu matikan
+koneksi dan buka ulang atau refresh daftar. Favorit yang dipilih seharusnya
+tetap ada setelah aplikasi dimulai ulang.
+
+Repository ini memakai `PostRepository` Latihan 7.2. Saat `pakaiMock` di
+[`lib/latihan72_dio/post_provider.dart`](./lib/latihan72_dio/post_provider.dart)
+bernilai `true`, data berasal dari mock dan bukan permintaan jaringan
+sesungguhnya. Untuk menguji kegagalan API saat offline, ubah ke `false` dan
+pastikan cache sudah terisi sebelumnya. JSONPlaceholder adalah API contoh;
+operasi tulisnya tidak menjamin data tersimpan permanen di server.
+
+Jika model Hive diubah dan file adapter perlu dibuat ulang, jalankan dari
+direktori proyek:
+
+```bash
+dart run build_runner build
+```
+
+File `post.g.dart` merupakan hasil generate dan tidak perlu diedit manual.
+
 ## Kesimpulan
 
 Bagian A berhasil mengambil, memperbarui, dan menampilkan data post beserta
@@ -176,4 +225,6 @@ dengan Repository Pattern dan mendukung mock offline; mode mock aktif secara
 default pada kode saat ini. Bagian C berhasil memilih foto, menampilkan
 preview, dan menolak file yang melebihi batas ukuran. Namun, skenario C3
 **belum berhasil** karena koneksi TLS ke endpoint upload gagal, sehingga foto
-tidak berhasil dikirim dan profil tidak diperbarui.
+tidak berhasil dikirim dan profil tidak diperbarui. Bagian D menambahkan cache
+post dan favorit secara lokal, indikator status koneksi, serta pemuatan ulang
+data saat koneksi kembali tersedia.

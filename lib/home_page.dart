@@ -2,11 +2,21 @@ import 'package:flutter/material.dart';
 import 'latihan71_http/post_list_screen.dart';
 import 'latihan72_dio/post_list_dio_screen.dart';
 import 'latihan73_upload/profile_screen.dart';
+import 'latihan83_offline/offline_post_list_screen.dart';
+
 class HomePage extends StatelessWidget {
  const HomePage({super.key});
  @override
  Widget build(BuildContext context) {
  final menu = <(IconData, String, String, Widget)>[
+  // ... di dalam list menu:
+ (
+ Icons.offline_bolt,
+ 'Latihan 8.3',
+ 'Offline cache dengan Hive',
+ const OfflinePostListScreen(),
+ ),
+
  (
  Icons.http,
  'Latihan 7.1',
